@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Моніторинг погоди</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; align-items: flex-end; }
+        .controls label { display: flex; flex-direction: column; gap: 4px; }
+        .cards { display: grid; grid-template-columns: repeat(2, 200px); gap: 10px; }
+        .card { border: 1px solid #ccc; padding: 16px; text-align: center; border-radius: 8px; }
+        .card .value { font-size: 24px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Моніторинг погоди</h1>
+
+    <div class="controls">
+        <label>
+            Населений пункт
+            <select id="city">
+                <option value="Київ">Київ</option>
+                <option value="Харків">Харків</option>
+                <option value="Одеса">Одеса</option>
+                <option value="Львів">Львів</option>
+                <option value="Дніпро">Дніпро</option>
+            </select>
+        </label>
+        <label>
+            Частота оновлення
+            <select id="frequency">
+                <option value="1000">1 секунда</option>
+                <option value="3000">3 секунди</option>
+                <option value="5000">5 секунд</option>
+            </select>
+        </label>
+        <button onclick="startMonitoring()">Запустити</button>
+    </div>
+
+    <div id="city-title"></div>
+
+    <div class="cards">
+        <div class="card">
+            <div>Температура (°C)</div>
+            <div class="value" id="temperature">—</div>
+        </div>
+        <div class="card">
+            <div>Опади (%)</div>
+            <div class="value" id="precipitation">—</div>
+        </div>
+        <div class="card">
+            <div>Тиск (мм рт.ст.)</div>
+            <div class="value" id="pressure">—</div>
+        </div>
+        <div class="card">
+            <div>Вітер (м/с)</div>
+            <div class="value" id="wind">—</div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        socket.on('weather', (data) => {
+            document.getElementById('city-title').textContent = `Місто: ${data.city}`;
+            document.getElementById('temperature').textContent = data.temperature;
+            document.getElementById('precipitation').textContent = data.precipitation;
+            document.getElementById('pressure').textContent = data.pressure;
+            document.getElementById('wind').textContent = data.wind;
+        });
+
+        function startMonitoring() {
+            const city = document.getElementById('city').value;
+            const frequency = parseInt(document.getElementById('frequency').value);
+            socket.emit('start', { city, frequency });
+        }
+    </script>
+</body>
+</html>
